@@ -8,7 +8,12 @@ const LiveUserCount = () => {
   const [isOnline, setIsOnline] = useState(false);
 
   useEffect(() => {
-    let intervalId: NodeJS.Timeout;
+    let timers: ReturnType<typeof setInterval>[] = [];
+
+    const stopTimers = () => {
+      timers.forEach(clearInterval);
+      timers = [];
+    };
 
     const updateUserActivity = async () => {
       if (!auth.currentUser) return;
@@ -42,49 +47,27 @@ const LiveUserCount = () => {
       }
     };
 
-    const startUserTracking = () => {
-      if (!auth.currentUser) return;
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      stopTimers();
+      setIsOnline(!!user);
+      if (!user) return;
 
-      setIsOnline(true);
-      
-      // Initial update
       updateUserActivity();
       fetchTotalUsers();
-      
-      // Update user activity every 30 seconds
-      intervalId = setInterval(updateUserActivity, 30000);
-      
-      // Fetch total users every 60 seconds (less frequent since it changes less often)
-      const totalUsersInterval = setInterval(fetchTotalUsers, 60000);
-      
-      // Cleanup function
-      return () => {
-        clearInterval(intervalId);
-        clearInterval(totalUsersInterval);
-      };
-    };
-
-    const cleanup = startUserTracking();
-
-    // Handle auth state changes
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      if (user && !isOnline) {
-        startUserTracking();
-      } else if (!user && isOnline) {
-        setIsOnline(false);
-        if (cleanup) cleanup();
-      }
+      timers = [
+        setInterval(updateUserActivity, 30000),
+        setInterval(fetchTotalUsers, 60000),
+      ];
     });
 
-    // Cleanup on unmount
     return () => {
-      if (cleanup) cleanup();
+      stopTimers();
       unsubscribe();
     };
-  }, [isOnline]);
+  }, []);
 
   // Don't show if user is not authenticated
-  if (!auth.currentUser) {
+  if (!isOnline) {
     return null;
   }
 
