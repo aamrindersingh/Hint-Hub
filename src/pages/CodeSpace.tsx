@@ -166,7 +166,11 @@ import { normalizeWhitespace } from '@/lib/utils';
     const html = localStorage.getItem('prefilledQuestionHTML') || '';
     const metaRaw = localStorage.getItem('prefilledQuestionMeta');
     setFullProblemHTML(html);
-    setProblemMeta(metaRaw ? JSON.parse(metaRaw) : null);
+    try {
+      setProblemMeta(metaRaw ? JSON.parse(metaRaw) : null);
+    } catch {
+      setProblemMeta(null);
+    }
     // Clear stored problem so refresh does not show it again
     localStorage.removeItem('prefilledQuestionHTML');
     localStorage.removeItem('prefilledQuestionMeta');
@@ -202,12 +206,20 @@ import { normalizeWhitespace } from '@/lib/utils';
     { value: "sql", label: "SQL" },
   ];
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(code);
-    toast({
-      title: "Copied to clipboard",
-      description: "Code has been copied to your clipboard.",
-    });
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast({
+        title: "Copied to clipboard",
+        description: "Code has been copied to your clipboard.",
+      });
+    } catch {
+      toast({
+        title: "Copy failed",
+        description: "Please allow clipboard access and try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const selectMode = (mode: "beginner" | "intermediate" | "advanced") => {

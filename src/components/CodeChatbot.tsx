@@ -132,7 +132,7 @@ const CodeChatbot = ({ code, language, question, onNewConversation }: CodeChatbo
   }, [messages]);
 
   const handleSendMessage = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || isTyping) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),

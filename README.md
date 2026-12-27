@@ -108,7 +108,7 @@ The app runs without a key, but the AI features need one. Vite puts every `VITE_
 - **Frontend**: React 18 with TypeScript
 - **Styling**: Tailwind CSS with shadcn/ui components
 - **Build Tool**: Vite for fast development and optimized builds
-- **AI Integration**: OpenRouter API with Claude 3.5 Sonnet
+- **AI Integration**: OpenRouter API, with the model set by `VITE_OPENROUTER_MODEL`
 - **State Management**: React hooks and localStorage for persistence
 - **Routing**: React Router for seamless navigation
 

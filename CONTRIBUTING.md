@@ -34,7 +34,7 @@ The default Firebase and Supabase settings point at the live project. Don't run 
 ## Make a change
 
 1. Pick an [open issue](https://github.com/shubhamk0205/Hint-Hub/issues) and comment that you are taking it. For a large change, open an issue first so we can agree on the approach.
-2. Create a branch from `main`.
+2. Create a branch from `staging`, and open your pull request against `staging`. The maintainer moves tested changes from `staging` to `main`, which is the live site.
 3. Keep the pull request to one topic.
 4. Run `npm run build`. CI runs it too, and it must pass.
 5. Run `npm run lint` and don't add new problems. The existing code still has some, so a clean result isn't required yet.
